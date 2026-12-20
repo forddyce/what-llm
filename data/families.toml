@@ -1,0 +1,107 @@
+# Curated whitelist of active open-weight model families and trusted quantizers.
+# Used by `what-llm-indexer` to build a fresh, high-signal catalog without stale bloat.
+
+trusted_quantizers = [
+    "unsloth",
+    "bartowski",
+    "ggml-org",
+    "Qwen",
+    "mistralai",
+    "google",
+    "deepseek-ai",
+    "microsoft",
+    "nomic-ai",
+    "city96",
+]
+
+preferred_quants = [
+    "Q4_K_M",
+    "IQ4_XS",
+    "Q5_K_M",
+    "Q6_K",
+    "Q8_0",
+]
+
+[[families]]
+id = "qwen3"
+match_patterns = ["qwen3", "qwen-3"]
+modality = "text"
+use_cases = ["coding", "reasoning", "general", "agentic"]
+max_models = 8
+
+[[families]]
+id = "qwen2.5-coder"
+match_patterns = ["qwen2.5-coder", "qwen2.5_coder"]
+modality = "text"
+use_cases = ["coding", "agentic"]
+max_models = 4
+
+[[families]]
+id = "qwen-vl"
+match_patterns = ["qwen2.5-vl", "qwen3-vl", "qwen2-vl"]
+modality = "vision"
+use_cases = ["vision", "general"]
+max_models = 4
+
+[[families]]
+id = "deepseek"
+match_patterns = ["deepseek-r1", "deepseek-v3", "deepseek-coder"]
+modality = "text"
+use_cases = ["reasoning", "coding", "general"]
+max_models = 6
+
+[[families]]
+id = "llama"
+match_patterns = ["llama-3.3", "llama-3.2", "llama-3.1", "llama-4"]
+modality = "text"
+use_cases = ["general", "fast_chat", "coding"]
+max_models = 6
+
+[[families]]
+id = "gemma"
+match_patterns = ["gemma-3", "gemma3", "gemma-2"]
+modality = "vision"
+use_cases = ["general", "vision", "fast_chat"]
+max_models = 5
+
+[[families]]
+id = "mistral"
+match_patterns = ["devstral", "mistral-small-3", "mistral-nemo", "codestral"]
+modality = "text"
+use_cases = ["coding", "agentic", "general"]
+max_models = 5
+
+[[families]]
+id = "phi"
+match_patterns = ["phi-4", "phi4"]
+modality = "text"
+use_cases = ["reasoning", "coding", "fast_chat"]
+max_models = 4
+
+[[families]]
+id = "gpt-oss"
+match_patterns = ["gpt-oss"]
+modality = "text"
+use_cases = ["reasoning", "coding", "general", "agentic"]
+max_models = 3
+
+[[families]]
+id = "embedding"
+match_patterns = ["nomic-embed", "bge-m3", "qwen3-embedding", "mxbai-embed"]
+modality = "embedding"
+use_cases = ["embedding"]
+max_models = 5
+
+[[families]]
+id = "whisper"
+match_patterns = ["whisper"]
+modality = "audio_stt"
+use_cases = ["stt"]
+max_models = 3
+
+[[families]]
+id = "flux"
+match_patterns = ["flux.1", "flux-1", "flux1"]
+modality = "image_gen"
+use_cases = ["image_gen"]
+max_models = 3
