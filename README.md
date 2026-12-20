@@ -202,6 +202,12 @@ cargo clippy --workspace -- -D warnings
 - [x] Phase 4: Automated Hugging Face Range-header catalog indexer + GitHub Actions release pipeline
 - [x] Phase 5: Interactive `ratatui` TUI mode with live context/KV/stack builder and OSC 52 copy
 
+## Disclaimer
+
+This is an independent open-source project and is not affiliated with, endorsed by, sponsored by, or maintained by Anthropic or other AI companies. Any AI agents are referenced only to describe the tools this project supports.
+
+This project has no affiliated cryptocurrency, token, or paid sponsorship program. Anything claiming otherwise is unauthorized and should be treated as a scam. The only way to support the project is by contributing on GitHub.
+
 ## License
 
 MIT
