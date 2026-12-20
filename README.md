@@ -33,6 +33,16 @@ Simulate target rigs before buying or deploying—here modeling dual RTX 3090s (
 
 ![what-llm dual RTX 3090 simulation with vLLM](assets/cli-multigpu.png)
 
+### 4. Interactive TUI — Live Models Explorer (`what-llm --tui`)
+Explore fitting models interactively with live context length stepping (`[`/`]`), KV-cache toggling (`v`), task/runtime filters (`t`/`r`), VRAM gauge breakdown, OSC 52 clipboard copy (`c`), and print-on-exit (`Enter`):
+
+![what-llm interactive TUI models explorer](assets/tui-models.png)
+
+### 5. Interactive TUI — Live Multi-Model Stack Builder (`Tab`)
+Toggle stack roles (`1`–`6` or `Space`) in real time and watch combined VRAM/RAM budgets, verdicts, and launch commands recalculate instantaneously:
+
+![what-llm interactive TUI stack builder](assets/tui-stack.png)
+
 ---
 
 ## Installation
@@ -63,6 +73,10 @@ cargo install --path crates/cli
 ```bash
 # Default: probe host hardware, run ~1s RAM bandwidth benchmark, recommend top models
 what-llm
+
+# Launch interactive full-screen TUI (Models Explorer + Stack Builder)
+what-llm --tui
+what-llm tui --stack coding+embedding+stt+image
 
 # Filter by task, context window, and runtime
 what-llm --task coding --context 32768 --runtime llama-cpp
@@ -101,6 +115,7 @@ what-llm update
 | `--no-bench` | Skip the ~1s RAM bandwidth micro-benchmark | `false` |
 | `--allow-slow` | Avoid heavily penalizing `< 10 tok/s` candidates | `false` |
 | `--all-quants` | Show every fitting quant instead of only the best quant per model | `false` |
+| `--tui` | Launch the interactive `ratatui` full-screen terminal UI (also `what-llm tui`) | `false` |
 | `--hardware-only` | Display hardware profile & measured bandwidth only | `false` |
 | `--json` | Emit structured JSON | `false` |
 | `--offline` | Disable remote catalog ETag checks | `false` |
@@ -129,7 +144,8 @@ what-llm update
 │   ├── cli/                              # `what-llm` end-user binary
 │   │   └── src/
 │   │       ├── main.rs
-│   │       └── ui.rs
+│   │       ├── ui.rs                     # comfy-table CLI & JSON output
+│   │       └── tui.rs                    # Interactive ratatui full-screen TUI
 │   └── indexer/                          # `what-llm-indexer` CI/maintenance binary
 │       └── src/
 │           ├── main.rs
@@ -158,6 +174,13 @@ HF_TOKEN=hf_... cargo run --release -p what-llm-indexer -- \
 cargo run -p what-llm-indexer -- --seed-only --output data/models.json.zst --manifest data/manifest.json
 ```
 
+**How Catalog Reliability Is Enforced:**
+1. **Curated Whitelist (`data/families.toml`):** Only repos from trusted quantizer namespaces (`unsloth`, `bartowski`, `ggml-org`, official lab orgs) matching active model families are indexed—random or broken uploads are ignored.
+2. **Binary Header Truth (Not README Scraping):** Rather than trusting model cards or HF tags, `what-llm-indexer` sums exact shard byte sizes from the repo tree and parses the real GGUF v2/v3 binary header (`block_count`, `attention.head_count_kv`, `context_length`, `expert_count`) via HTTP `Range` requests.
+3. **Upload Sanity Guards:** Auxiliary files (`mmproj`, `imatrix`, `draft`, `mtp`) and tiny outlier files (`< 20%` of the largest quant) are filtered out, and parameter counts are cross-checked against actual GGUF byte sizes.
+4. **CI Verification Gate:** Before publishing to GitHub Releases (`catalog-latest`), `update-catalog.yml` runs `cargo test --workspace` and smoke-tests `what-llm` against the freshly built `models.json.zst`—a broken run never overwrites the previous good release.
+5. **Atomic Client Sync:** `what-llm` validates downloaded Zstd/JSON payloads before atomically replacing `~/.cache/what-llm/models.json.zst`, using `ETag` (`304 Not Modified`) with instant offline fallback to the embedded snapshot.
+
 **Token Safety:** The end-user `what-llm` CLI binary never reads `HF_TOKEN`, never embeds `.env` at compile time, and never scrapes Hugging Face directly. `HF_TOKEN` is used strictly at runtime by `what-llm-indexer` (or as a GitHub Actions repository secret for `update-catalog.yml`), and generated `models.json.zst` artifacts contain only public model metadata.
 
 ---
@@ -177,7 +200,7 @@ cargo clippy --workspace -- -D warnings
 - [x] Phase 2: Cross-platform hardware probing + multi-threaded RAM bandwidth micro-benchmark
 - [x] Phase 3: Offline-first CLI, multi-model `--stack` mode, `llama-server` / `ollama` / `vllm` command generation, ETag cache sync
 - [x] Phase 4: Automated Hugging Face Range-header catalog indexer + GitHub Actions release pipeline
-- [ ] Phase 5: Interactive `ratatui` TUI mode with live context/KV/stack sliders
+- [x] Phase 5: Interactive `ratatui` TUI mode with live context/KV/stack builder and OSC 52 copy
 
 ## License
 

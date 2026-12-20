@@ -1,3 +1,4 @@
+mod tui;
 mod ui;
 
 use std::fs;
@@ -13,6 +14,7 @@ use what_llm_core::commands::{generate_commands, RuntimeFilter};
 use what_llm_core::fit::{evaluate_stack, recommend_models, FitOptions, KvCacheType};
 use what_llm_core::hardware::{detect_hardware, HardwareOverrides};
 
+use crate::tui::{run_tui, TuiInitialConfig};
 use crate::ui::{
     print_hardware_summary, print_recommendations_table, print_stack_evaluation, JsonReport,
     JsonStackReport, RecommendationWithCommands, StackComponentWithCommands,
@@ -91,6 +93,10 @@ struct Cli {
     #[arg(long, default_value_t = 10)]
     limit: usize,
 
+    /// Launch the interactive full-screen terminal UI (ratatui)
+    #[arg(long)]
+    tui: bool,
+
     /// Only inspect and display host hardware + bandwidth benchmark
     #[arg(long)]
     hardware_only: bool,
@@ -110,6 +116,8 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Commands {
+    /// Launch the interactive full-screen terminal UI
+    Tui,
     /// Force-refresh the local model catalog cache from GitHub Releases
     Update {
         /// Optional custom catalog URL
@@ -121,6 +129,8 @@ enum Commands {
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
+
+    let launch_tui = cli.tui || matches!(cli.command, Some(Commands::Tui));
 
     if let Some(Commands::Update { url }) = cli.command {
         return run_update(&url).await;
@@ -189,6 +199,28 @@ async fn main() -> Result<()> {
 
     let (catalog, source) = load_best_catalog(EMBEDDED_CATALOG)
         .context("failed to load embedded or cached model catalog")?;
+
+    if launch_tui {
+        let initial_stack = cli
+            .stack
+            .as_deref()
+            .map(parse_stack_slots)
+            .transpose()?;
+        let cfg = TuiInitialConfig {
+            context_length: cli.context,
+            task: task_filter,
+            modality: modality_filter,
+            kv_cache: kv_override,
+            runtime: runtime_filter,
+            allow_slow: cli.allow_slow,
+            all_quants: cli.all_quants,
+            initial_stack,
+        };
+        if let Some(printed) = run_tui(catalog, source, hw, cfg)? {
+            print!("{printed}");
+        }
+        return Ok(());
+    }
 
     let opts = FitOptions {
         context_length: cli.context,
